@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A1650">
 <title>ASML: центр восстановления литографов в Индии</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -356,6 +357,17 @@ html:has(.cover.active),body:has(.cover.active){transition:none}
 .src a{color:#3D6FE0;text-decoration:underline;text-underline-offset:2px}
 .cover .txt{padding-top:0}
 .cover .mark{margin-bottom:40px}
+html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#stage{position:fixed}
+#rotate{display:none}
+@media (orientation:portrait) and (max-width:900px){
+  #rotate{display:flex;position:fixed;inset:0;z-index:50;background:#0A1650;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:18px;font-family:var(--body)}
+  #rotate b{font:800 30px/1.2 var(--display);max-width:320px}
+  #rotate span{font-size:16px;color:#C9D2F2;max-width:280px}
+  #rotate svg .ph{transform-origin:60px 57px;animation:tilt 2.4s ease-in-out infinite}
+  #stage,#bar,#counter,#help{visibility:hidden}
+}
+@keyframes tilt{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 
 .qrs{position:absolute;right:36px;bottom:40px;z-index:3;text-align:center}
 .qrs p{font:600 13px var(--body);letter-spacing:.03em;color:#D9DCF0;margin-bottom:10px}
@@ -589,6 +601,7 @@ html:has(.cover.active),body:has(.cover.active){transition:none}
 <p class="src">Ответы опираются на листы <a href="https://wo1gmi.github.io/corporate-finance-asml/ASML_India_refurb_model.xlsx" target="_blank" rel="noopener">модели</a> «Ставка», «Чувствительность», «Альтернативы», «Финансирование»</p>
 </section>
 </div>
+<div id="rotate"><svg viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="#FFC46A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="38" y="18" width="44" height="78" rx="8" class="ph"/><line x1="54" y1="86" x2="66" y2="86"/><path d="M22 70a40 40 0 0 0 28 36" stroke="#F4F5FB"/><path d="M44 100l6 6-8 4" stroke="#F4F5FB"/></svg><b>Поверните телефон горизонтально</b><span>Презентация рассчитана на широкий экран</span></div>
 <div id="bar"></div>
 <div id="section"></div>
 <div id="counter"></div>
@@ -599,8 +612,13 @@ html:has(.cover.active),body:has(.cover.active){transition:none}
 (() => {
   const stage = document.getElementById("stage"), slides = [...document.querySelectorAll(".slide")];
   let cur = 0, step = 0;
-  const fit = () => stage.style.setProperty("--s", Math.min(innerWidth / 1280, innerHeight / 720));
-  addEventListener("resize", fit); fit();
+  const vw = () => (window.visualViewport ? visualViewport.width : document.documentElement.clientWidth);
+  const vh = () => (window.visualViewport ? visualViewport.height : document.documentElement.clientHeight);
+  const fit = () => stage.style.setProperty("--s", Math.min(vw() / 1280, vh() / 720));
+  addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 250));
+  if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+  fit();
+  if (matchMedia("(pointer:coarse)").matches) { const hp = document.getElementById("help"); if (hp) hp.textContent = "Листайте свайпом или касанием"; }
 
   /* ---------- count-up numbers */
   const count = (el) => {
